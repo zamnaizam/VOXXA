@@ -1,0 +1,20 @@
+{
+  "admin": "voxxa2026",
+  "fathu": "fathu2003",
+  "joo": "joo123",
+  "zam123": "zam123",
+  "settings": {
+    "display_name": "Voxxa User",
+    "profile_pic": null,
+    "language": "English - US",
+    "diarization": true,
+    "auto_summarize": false,
+    "theme": "dark",
+    "email_notifications": false,
+    "browser_notifications": false,
+    "data_retention_days": 90,
+    "google_connected": false,
+    "outlook_connected": false,
+    "email": ""
+  }
+}

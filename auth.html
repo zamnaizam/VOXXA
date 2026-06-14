@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voxxa – Authentication</title>
+  <meta name="description" content="Sign in or create a Voxxa account to get started." />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* ── Dark animated gradient background ── */
+    .bg-animated {
+      background: linear-gradient(135deg, #0b0e14 0%, #0f1629 50%, #0d0a1e 100%) !important;
+      background-size: 300% 300%;
+      animation: gradientShift 8s ease infinite;
+    }
+
+    @keyframes gradientShift {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    /* ── Dark glass card ── */
+    .auth-card {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        0 8px 32px rgba(99, 102, 241, 0.15),
+        0 2px 8px rgba(0, 0, 0, 0.50),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    /* ── Dark inputs ── */
+    .voxxa-input {
+      background: rgba(255, 255, 255, 0.05) !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      color: #f9fafb !important;
+    }
+
+    .voxxa-input:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+    }
+
+    /* ── Dark primary button ── */
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.10);
+      box-shadow: 0 8px 28px rgba(99, 102, 241, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    /* ── Dark form panel ── */
+    .form-panel {
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .form-panel.hidden-panel {
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      position: absolute;
+      width: 100%;
+    }
+
+    .form-panel.visible-panel {
+      opacity: 1;
+      transform: translateY(0);
+      position: relative;
+    }
+
+    /* ── Dark divider ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #6b7280;
+      font-size: 0.75rem;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.10);
+    }
+
+    /* ── Dark eye icon ── */
+    .eye-icon {
+      cursor: pointer;
+      color: #6b7280;
+      transition: color 0.15s;
+    }
+
+    .eye-icon:hover {
+      color: #818cf8;
+    }
+
+    /* ── Dark floating label ── */
+    .input-group {
+      position: relative;
+    }
+
+    .input-group label {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.875rem;
+      color: #6b7280;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      background: transparent;
+      padding: 0 2px;
+    }
+
+    .input-group input:focus ~ label,
+    .input-group input:not(:placeholder-shown) ~ label,
+    .input-group input:-webkit-autofill ~ label {
+      top: 0;
+      font-size: 0.7rem;
+      color: #818cf8;
+      background: #0f1629;
+      padding: 0 4px;
+    }
+
+    /* ── Dark text overrides ── */
+    h1.text-3xl,
+    .text-gray-800 {
+      color: #f9fafb !important;
+    }
+
+    #card-subtitle,
+    .text-gray-500 {
+      color: #9ca3af !important;
+    }
+
+    .text-gray-700 {
+      color: #d1d5db !important;
+    }
+
+    #toggle-label {
+      color: #9ca3af;
+    }
+
+    #mode-toggle {
+      color: #818cf8;
+    }
+
+    a.text-indigo-500 {
+      color: #818cf8 !important;
+    }
+
+    a.text-indigo-500:hover {
+      color: #a5b4fc !important;
+    }
+
+    /* ── Dark Google button ── */
+    #google-btn {
+      background: rgba(255, 255, 255, 0.05) !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      color: #d1d5db !important;
+    }
+
+    #google-btn:hover {
+      background: rgba(99, 102, 241, 0.12) !important;
+      border-color: #6366f1 !important;
+    }
+
+    /* ── Dark decorative blobs ── */
+    .blob-1 {
+      background: #312e81 !important;
+    }
+
+    .blob-2 {
+      background: #4c1d95 !important;
+    }
+
+    .blob-3 {
+      background: #1e1b4b !important;
+    }
+  </style>
+</head>
+
+<body class="bg-animated min-h-screen flex items-center justify-center px-4 py-12">
+
+  <!-- ── DECORATIVE BLOBS ─────────────────────────────────────────── -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+    <div class="blob-1 absolute -top-32 -left-32 w-96 h-96 bg-indigo-900 rounded-full opacity-30 blur-3xl"></div>
+    <div class="blob-2 absolute -bottom-32 -right-32 w-96 h-96 bg-violet-900 rounded-full opacity-30 blur-3xl"></div>
+    <div
+      class="blob-3 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-indigo-950 rounded-full opacity-20 blur-2xl">
+    </div>
+  </div>
+
+  <!-- ── AUTH CARD ─────────────────────────────────────────────────── -->
+  <div class="auth-card relative w-full max-w-md rounded-3xl px-8 py-10 sm:px-10">
+
+    <!-- Logo & Brand -->
+    <div class="flex flex-col items-center mb-8">
+      <div
+        class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg mb-4">
+        <svg class="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+          aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
+        </svg>
+      </div>
+      <h1 class="text-3xl font-extrabold text-gray-800 tracking-tight">Voxxa</h1>
+      <p id="card-subtitle" class="text-sm text-gray-500 mt-1">Welcome back! Sign in to continue.</p>
+    </div>
+
+    <!-- ── ERROR / INFO TOAST ─────────────────────── -->
+    <div id="toast" class="hidden mb-4 rounded-xl px-4 py-3 text-sm font-medium text-center transition" role="alert"
+      aria-live="polite"></div>
+
+    <!-- ── FORMS WRAPPER ── -->
+    <div class="relative overflow-hidden" id="forms-container" style="min-height: 260px;">
+
+      <!-- ── LOGIN PANEL ───────────────────────────── -->
+      <div id="login-panel" class="form-panel visible-panel">
+        <form id="login-form" novalidate autocomplete="off">
+
+          <!-- Email -->
+          <div class="input-group mb-5">
+            <input type="email" id="login-email" name="email" placeholder=" " autocomplete="off"
+              class="voxxa-input w-full rounded-xl border border-gray-200 bg-white/70 px-4 pt-6 pb-2 text-sm text-gray-800 placeholder-transparent transition"
+              required />
+            <label for="login-email">Email address</label>
+          </div>
+
+          <!-- Password -->
+          <div class="input-group mb-2 flex items-center">
+            <input type="password" id="login-password" name="password" placeholder=" " autocomplete="new-password"
+              class="voxxa-input w-full rounded-xl border border-gray-200 bg-white/70 px-4 pt-6 pb-2 pr-11 text-sm text-gray-800 placeholder-transparent transition"
+              required />
+            <label for="login-password">Password</label>
+            <button type="button" class="eye-icon absolute right-4" aria-label="Toggle password visibility"
+              onclick="window.togglePassword('login-password', this)">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Forgot password -->
+          <div class="flex justify-end mb-6">
+            <a href="#" class="text-xs text-indigo-500 hover:text-indigo-700 font-medium transition">Forgot
+              password?</a>
+          </div>
+
+          <!-- Sign In Button -->
+          <button type="submit"
+            class="btn-primary w-full rounded-xl py-3.5 text-white font-semibold text-sm tracking-wide shadow-md">
+            Sign In
+          </button>
+
+        </form>
+      </div><!-- /login-panel -->
+
+      <!-- ── SIGN-UP PANEL ──────────────────────────── -->
+      <div id="signup-panel" class="form-panel hidden-panel">
+        <form id="signup-form" novalidate autocomplete="off">
+
+          <!-- Full Name -->
+          <div class="input-group mb-5">
+            <input type="text" id="signup-name" name="name" placeholder=" " autocomplete="off"
+              class="voxxa-input w-full rounded-xl border border-gray-200 bg-white/70 px-4 pt-6 pb-2 text-sm text-gray-800 placeholder-transparent transition"
+              required />
+            <label for="signup-name">Full name</label>
+          </div>
+
+          <!-- Email -->
+          <div class="input-group mb-5">
+            <input type="email" id="signup-email" name="email" placeholder=" " autocomplete="off"
+              class="voxxa-input w-full rounded-xl border border-gray-200 bg-white/70 px-4 pt-6 pb-2 text-sm text-gray-800 placeholder-transparent transition"
+              required />
+            <label for="signup-email">Email address</label>
+          </div>
+
+          <!-- Password -->
+          <div class="input-group mb-6 flex items-center">
+            <input type="password" id="signup-password" name="password" placeholder=" " autocomplete="new-password"
+              class="voxxa-input w-full rounded-xl border border-gray-200 bg-white/70 px-4 pt-6 pb-2 pr-11 text-sm text-gray-800 placeholder-transparent transition"
+              required />
+            <label for="signup-password">Password (min. 6 chars)</label>
+            <button type="button" class="eye-icon absolute right-4" aria-label="Toggle password visibility"
+              onclick="window.togglePassword('signup-password', this)">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Create Account Button -->
+          <button type="submit"
+            class="btn-primary w-full rounded-xl py-3.5 text-white font-semibold text-sm tracking-wide shadow-md">
+            Create Account
+          </button>
+
+        </form>
+      </div><!-- /signup-panel -->
+
+    </div><!-- /forms-container -->
+
+    <!-- ── DIVIDER ─────────────────────────────────── -->
+    <div class="divider my-6">or</div>
+
+    <!-- ── GOOGLE OAUTH PLACEHOLDER ───────────────── -->
+    <button id="google-btn" type="button"
+      class="w-full flex items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white/70 py-3 text-sm font-medium text-gray-700 hover:border-indigo-300 hover:bg-indigo-50 transition">
+      <svg class="w-5 h-5" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#EA4335"
+          d="M24 9.5c3.14 0 5.95 1.08 8.17 2.84l6.1-6.1C34.6 3.15 29.6 1 24 1 14.67 1 6.74 6.48 3.18 14.34l7.1 5.52C12.03 13.2 17.55 9.5 24 9.5z" />
+        <path fill="#4285F4"
+          d="M46.52 24.5c0-1.64-.15-3.22-.42-4.75H24v9h12.7c-.55 2.98-2.2 5.5-4.68 7.2l7.18 5.58C43.3 37.3 46.52 31.4 46.52 24.5z" />
+        <path fill="#FBBC05"
+          d="M10.28 28.52A14.5 14.5 0 0 1 9.5 24c0-1.57.26-3.09.72-4.52l-7.1-5.52A23 23 0 0 0 1 24c0 3.7.88 7.2 2.44 10.3l6.84-5.78z" />
+        <path fill="#34A853"
+          d="M24 47c5.52 0 10.16-1.83 13.54-4.97l-7.18-5.58C28.54 37.7 26.38 38.5 24 38.5c-6.43 0-11.93-3.68-13.72-9.02l-6.84 5.78C6.9 42.6 14.77 47 24 47z" />
+        <path fill="none" d="M1 1h46v46H1z" />
+      </svg>
+      Continue with Google
+    </button>
+
+    <!-- ── TOGGLE LINK ─────────────────────────────── -->
+    <p class="mt-6 text-center text-sm text-gray-500">
+      <span id="toggle-label">Don't have an account?</span>
+      <button id="mode-toggle" type="button"
+        class="ml-1 font-semibold text-indigo-500 hover:text-indigo-700 transition underline-offset-2 hover:underline"
+        onclick="window.switchMode()">
+        Create Account
+      </button>
+    </p>
+
+  </div><!-- /auth-card -->
+
+  <!-- ─────────────────────────────────────────────────────────────── -->
+  <!-- UNIFIED FIREBASE & UI SCRIPT (single ES module)               -->
+  <!-- ─────────────────────────────────────────────────────────────── -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword }
+      from "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js";
+
+    // ── Firebase init ──────────────────────────────────────────────
+    const firebaseConfig = {
+      apiKey: "AIzaSyAjW71d-CsFjPa2pNuGTsdPLAP6ANJ8AHo",
+      authDomain: "voxxa-16eed.firebaseapp.com",
+      projectId: "voxxa-16eed",
+      storageBucket: "voxxa-16eed.firebasestorage.app",
+      messagingSenderId: "239348785505",
+      appId: "1:239348785505:web:93a4008e6be3823ddaa520",
+      measurementId: "G-EY0GFGR7P4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const DASHBOARD_URL = 'http://localhost:8501/?authenticated=true';
+
+    // ── Helpers ───────────────────────────────────────────────────
+    function showToast(msg, type = 'error') {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = type === 'error'
+        ? 'mb-4 rounded-xl px-4 py-3 text-sm font-medium text-center bg-red-50 text-red-600 border border-red-200'
+        : 'mb-4 rounded-xl px-4 py-3 text-sm font-medium text-center bg-green-50 text-green-600 border border-green-200';
+    }
+
+    function hideToast() {
+      document.getElementById('toast').className = 'hidden';
+    }
+
+    function setButtonState(formId, isLoading) {
+      const btn = document.querySelector(`#${formId} button[type="submit"]`);
+      if (!btn) return;
+      if (isLoading) {
+        btn.disabled = true;
+        btn.dataset.originalText = btn.innerHTML.trim();
+        btn.innerHTML = 'Processing...';
+        btn.classList.add('opacity-75', 'cursor-not-allowed');
+      } else {
+        btn.disabled = false;
+        if (btn.dataset.originalText) btn.innerHTML = btn.dataset.originalText;
+        btn.classList.remove('opacity-75', 'cursor-not-allowed');
+      }
+    }
+
+    function getErrorMessage(error) {
+      switch (error.code) {
+        case 'auth/invalid-credential':
+        case 'auth/user-not-found':
+        case 'auth/wrong-password':
+          return 'Invalid email or password.';
+        case 'auth/email-already-in-use':
+          return 'An account with this email already exists.';
+        case 'auth/weak-password':
+          return 'Password is too weak. Must be at least 6 characters.';
+        case 'auth/invalid-email':
+          return 'Please enter a valid email address.';
+        default:
+          return error.message || 'An unexpected error occurred. Please try again.';
+      }
+    }
+
+    function doRedirect() {
+      console.log('[Voxxa] ✅ Auth success — redirect block reached.');
+      console.log('[Voxxa] 🚀 Redirecting to:', DASHBOARD_URL);
+      window.location.assign(DASHBOARD_URL);
+    }
+
+    // ── UI toggle (exposed to inline onclick) ─────────────────────
+    let isLogin = true;
+
+    window.switchMode = function () {
+      isLogin = !isLogin;
+      const loginPanel = document.getElementById('login-panel');
+      const signupPanel = document.getElementById('signup-panel');
+      const subtitle = document.getElementById('card-subtitle');
+      const toggleLabel = document.getElementById('toggle-label');
+      const modeToggle = document.getElementById('mode-toggle');
+
+      if (isLogin) {
+        loginPanel.classList.replace('hidden-panel', 'visible-panel');
+        signupPanel.classList.replace('visible-panel', 'hidden-panel');
+        subtitle.textContent = 'Welcome back! Sign in to continue.';
+        toggleLabel.textContent = "Don't have an account?";
+        modeToggle.textContent = 'Create Account';
+      } else {
+        signupPanel.classList.replace('hidden-panel', 'visible-panel');
+        loginPanel.classList.replace('visible-panel', 'hidden-panel');
+        subtitle.textContent = "Join Voxxa — it's free!";
+        toggleLabel.textContent = 'Already have an account?';
+        modeToggle.textContent = 'Sign In';
+      }
+      hideToast();
+    };
+
+    window.togglePassword = function (fieldId, btn) {
+      const input = document.getElementById(fieldId);
+      const showing = input.type === 'text';
+      input.type = showing ? 'password' : 'text';
+      btn.innerHTML = showing
+        ? `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>`
+        : `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7a9.97 9.97 0 012.12-3.588M6.228 6.228A9.97 9.97 0 0112 5c4.477 0 8.268 2.943 9.542 7a9.97 9.97 0 01-4.43 5.568M3 3l18 18" /></svg>`;
+    };
+
+    // ── Login Form ────────────────────────────────────────────────
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      console.log('[Voxxa] Login form submitted.');
+      hideToast();
+
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      if (!email || !password) {
+        showToast('Please enter both email and password.', 'error');
+        return;
+      }
+
+      setButtonState('login-form', true);
+      try {
+        console.log('[Voxxa] Calling signInWithEmailAndPassword...');
+        await signInWithEmailAndPassword(auth, email, password);
+        console.log('[Voxxa] signInWithEmailAndPassword resolved successfully.');
+        showToast('Welcome back! Redirecting...', 'success');
+        setTimeout(doRedirect, 1500);
+      } catch (error) {
+        console.error('[Voxxa] Login error:', error.code, error.message);
+        showToast(getErrorMessage(error), 'error');
+        setButtonState('login-form', false);
+      }
+    });
+
+    // ── Sign-Up Form ──────────────────────────────────────────────
+    document.getElementById('signup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      console.log('[Voxxa] Sign-up form submitted.');
+      hideToast();
+
+      const email = document.getElementById('signup-email').value.trim();
+      const password = document.getElementById('signup-password').value;
+
+      if (!email || !password) {
+        showToast('Please fill out all required fields.', 'error');
+        return;
+      }
+
+      setButtonState('signup-form', true);
+      try {
+        console.log('[Voxxa] Calling createUserWithEmailAndPassword...');
+        await createUserWithEmailAndPassword(auth, email, password);
+        console.log('[Voxxa] createUserWithEmailAndPassword resolved successfully.');
+        showToast('Account created successfully! Redirecting...', 'success');
+        setTimeout(doRedirect, 1500);
+      } catch (error) {
+        console.error('[Voxxa] Sign-up error:', error.code, error.message);
+        showToast(getErrorMessage(error), 'error');
+        setButtonState('signup-form', false);
+      }
+    });
+  </script>
+
+</body>
+
+</html>

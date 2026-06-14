@@ -1,0 +1,72 @@
+import httpx
+import json
+import os
+
+# --- CONFIGURATION ---
+DEEPGRAM_API_KEY = "c86ddad40e3f804736c5efc38e575188a84045a5"
+# ---------------------
+
+def save_transcript(text):
+    filename = "meeting_transcript.txt"
+    with open(filename, "w", encoding="utf-8") as f:
+        f.write(text)
+    return filename
+
+def format_time(seconds):
+    """Converts seconds to M:SS format."""
+    mins = int(seconds // 60)
+    secs = int(seconds % 60)
+    return f"{mins}:{secs:02d}"
+
+def process_meeting_data(raw_text=None, audio_path="temp.mp3"):
+    print(f"...Sending {audio_path} to Deepgram Cloud...")
+
+    url = (
+        "https://api.deepgram.com/v1/listen?"
+        "model=nova-3"
+        "&diarize=true"
+        "&diarize_version=latest"
+        "&diarize_speaker_count=6"
+        "&utterances=true"
+        "&paragraphs=true"
+        "&punctuate=true"
+        "&smart_format=true"
+    )
+
+    headers = {
+        "Authorization": f"Token {DEEPGRAM_API_KEY}",
+        "Content-Type": "audio/mpeg"
+    }
+
+    try:
+        if not os.path.exists(audio_path):
+            return "❌ Error: Audio file not found."
+
+        with open(audio_path, "rb") as audio_file:
+            response = httpx.post(url, headers=headers, data=audio_file, timeout=60.0)
+
+        if response.status_code == 401:
+            return "❌ Error: Invalid API Key."
+
+        response.raise_for_status()
+        data = response.json()
+
+        output_text = ""
+
+        if 'results' in data and 'utterances' in data['results']:
+            utterances = data['results']['utterances']
+
+            for utterance in utterances:
+                speaker = utterance.get('speaker', 0) + 1
+                text = utterance['transcript']
+                start = utterance['start']
+                timestamp = format_time(start)
+
+                output_text += f"**[{timestamp}] Speaker {speaker}**:\n{text}\n\n"
+        else:
+            return "⚠️ AI produced text but failed to separate speakers."
+
+        return output_text
+
+    except Exception as e:
+        return f"❌ API Error: {str(e)}"
